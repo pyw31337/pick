@@ -1,0 +1,180 @@
+{
+ "schema": "lets_service_admin_status_v1",
+ "service_id": "pick",
+ "service_name": "렛츠픽",
+ "repo": "pyw31337/pick",
+ "generated_at": "2026-12-04T05:59:21+00:00",
+ "build": {
+  "id": "5c533f051496",
+  "built_at": "2026-12-04T05:59:21+00:00"
+ },
+ "overall": {
+  "level": "ok",
+  "high": 0,
+  "medium": 0,
+  "low": 0
+ },
+ "kpis": [
+  {
+   "key": "provenance",
+   "label": "플랫폼 프로필",
+   "value": 18,
+   "unit": "개",
+   "note": null
+  },
+  {
+   "key": "unit_tests",
+   "label": "통과한 단위 테스트",
+   "value": 14,
+   "unit": "개",
+   "note": null
+  },
+  {
+   "key": "profiles",
+   "label": "플랫폼 프로필",
+   "value": 18,
+   "unit": "개",
+   "note": null
+  }
+ ],
+ "datasets": [
+  {
+   "id": "provenance",
+   "label": "미디어 출처 스키마",
+   "paths": "data/media_provenance_schema.json",
+   "files": 1,
+   "bytes": 636,
+   "records": 18,
+   "last_at": "2026-12-03T09:42:22+09:00",
+   "age_hours": 29.3,
+   "cadence_hours": null,
+   "stale": null,
+   "error": null,
+   "group": null
+  },
+  {
+   "id": "obs",
+   "label": "관측 원장(실측 테스트 결과)",
+   "paths": "data/observability/latest.json",
+   "files": 1,
+   "bytes": 1081,
+   "records": null,
+   "last_at": "2026-12-03T00:37:37.997978+00:00",
+   "age_hours": 29.4,
+   "cadence_hours": 720,
+   "stale": null,
+   "error": null,
+   "group": null
+  },
+  {
+   "id": "tests",
+   "label": "단위 테스트 파일",
+   "paths": "tests/*.test.js",
+   "files": 4,
+   "bytes": 10110,
+   "records": null,
+   "last_at": "2026-12-03T09:42:22+09:00",
+   "age_hours": 29.3,
+   "cadence_hours": null,
+   "stale": null,
+   "error": null,
+   "group": null
+  }
+ ],
+ "checks": [
+  {
+   "id": "provenance",
+   "label": "미디어 출처 스키마 — 열림·건수",
+   "ok": true,
+   "detail": "18건 · 1개 파일"
+  },
+  {
+   "id": "obs",
+   "label": "관측 원장(실측 테스트 결과) — 열림·건수",
+   "ok": true,
+   "detail": "건수 측정 안 함 · 1개 파일"
+  },
+  {
+   "id": "obs-fresh",
+   "label": "관측 원장(실측 테스트 결과) — 갱신 주기 720시간",
+   "ok": true,
+   "detail": "마지막 커밋 29시간 전"
+  },
+  {
+   "id": "tests",
+   "label": "단위 테스트 파일 — 열림·건수",
+   "ok": true,
+   "detail": "건수 측정 안 함 · 4개 파일"
+  },
+  {
+   "id": "obs",
+   "label": "관측 원장(허브가 읽는 파일) 형식",
+   "ok": true,
+   "detail": "schema=lets_observability_v1 · run_id=pick-20261203T003737Z"
+  }
+ ],
+ "coverage": [],
+ "pipeline": {
+  "stages": {
+   "collect": {
+    "status": "success",
+    "ok": 14,
+    "external_fetched": 0,
+    "ledger_verified": 18,
+    "artifact": true
+   },
+   "analyze": {
+    "status": "success",
+    "ok": 18,
+    "detail": "Extension extractor & media provenance schema"
+   },
+   "quality": {
+    "status": "success",
+    "quality_issue_count": 0,
+    "detail": "node --test pass=14, fail=0"
+   },
+   "publish": {
+    "status": "success",
+    "artifact": true
+   }
+  },
+  "last_success_at": "2026-12-03T00:37:37.997978+00:00",
+  "age_hours": 29.4,
+  "observed_at": "2026-12-03T00:37:37.997978+00:00",
+  "run_id": "pick-20261203T003737Z",
+  "counts": {
+   "records": 32,
+   "verified_unit_tests": 14,
+   "platform_profiles": 18,
+   "extension_version": "1.5.0"
+  }
+ },
+ "workflow_filter": "test|Test|observability",
+ "issues": [],
+ "storage": {
+  "bytes": 11797381,
+  "limit_bytes": 1000000000,
+  "breakdown": {
+   "확장 소스": 451102,
+   "테스트": 10110,
+   "자산": 11230392,
+   "기타": 105777
+  }
+ },
+ "links": {
+  "site": "https://pyw31337.github.io/pick/",
+  "repo": "https://github.com/pyw31337/pick",
+  "actions": "https://github.com/pyw31337/pick/actions",
+  "issues": "https://github.com/pyw31337/pick/issues",
+  "pulls": "https://github.com/pyw31337/pick/pulls",
+  "pages_settings": "https://github.com/pyw31337/pick/settings/pages",
+  "docs": "https://github.com/pyw31337/pick/blob/main/README.md"
+ },
+ "feeds": [],
+ "hub": {
+  "observability_url": "https://pyw31337.github.io/pick/data/observability/latest.json",
+  "status_url": "https://pyw31337.github.io/pick/data/admin/status.json",
+  "admin_url": "https://pyw31337.github.io/pick/admin/",
+  "hub_url": "https://pyw31337.github.io/lets/"
+ }
+}

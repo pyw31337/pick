@@ -1,0 +1,84 @@
+{
+ "id": "pick",
+ "name": "렛츠픽",
+ "repo": "pyw31337/pick",
+ "site": "https://pyw31337.github.io/pick/",
+ "workflow_filter": "test|Test|observability",
+ "datasets": [
+  {
+   "id": "provenance",
+   "label": "미디어 출처 스키마",
+   "paths": [
+    "data/media_provenance_schema.json"
+   ],
+   "count": "path:detected_platform_profiles",
+   "kpi": true,
+   "kpi_label": "플랫폼 프로필",
+   "unit": "개"
+  },
+  {
+   "id": "obs",
+   "label": "관측 원장(실측 테스트 결과)",
+   "paths": [
+    "data/observability/latest.json"
+   ],
+   "count": "none",
+   "cadence_hours": 720
+  },
+  {
+   "id": "tests",
+   "label": "단위 테스트 파일",
+   "paths": [
+    "tests/*.test.js"
+   ],
+   "count": "none",
+   "kpi": false
+  }
+ ],
+ "kpis": [
+  {
+   "key": "unit_tests",
+   "label": "통과한 단위 테스트",
+   "from": "counts.verified_unit_tests",
+   "unit": "개"
+  },
+  {
+   "key": "profiles",
+   "label": "플랫폼 프로필",
+   "from": "counts.platform_profiles",
+   "unit": "개"
+  }
+ ],
+ "storage": {
+  "limit_bytes": 1000000000,
+  "groups": [
+   {
+    "label": "확장 소스",
+    "paths": [
+     "*.js",
+     "*.html",
+     "*.css",
+     "*.json"
+    ]
+   },
+   {
+    "label": "테스트",
+    "paths": [
+     "tests/**"
+    ]
+   },
+   {
+    "label": "자산",
+    "paths": [
+     "assets/**",
+     "*.png",
+     "*.svg"
+    ]
+   }
+  ]
+ },
+ "links": {
+  "docs": "https://github.com/pyw31337/pick/blob/main/README.md"
+ },
+ "feeds": []
+}
