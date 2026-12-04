@@ -3,15 +3,15 @@
  "service_id": "pick",
  "service_name": "렛츠픽",
  "repo": "pyw31337/pick",
- "generated_at": "2026-12-04T05:59:21+00:00",
+ "generated_at": "2026-12-04T20:54:29+00:00",
  "build": {
-  "id": "5c533f051496",
-  "built_at": "2026-12-04T05:59:21+00:00"
+  "id": "30db74aff20b",
+  "built_at": "2026-12-04T20:54:29+00:00"
  },
  "overall": {
-  "level": "ok",
+  "level": "attn",
   "high": 0,
-  "medium": 0,
+  "medium": 1,
   "low": 0
  },
  "kpis": [
@@ -46,7 +46,7 @@
    "bytes": 636,
    "records": 18,
    "last_at": "2026-12-03T09:42:22+09:00",
-   "age_hours": 29.3,
+   "age_hours": 44.2,
    "cadence_hours": null,
    "stale": null,
    "error": null,
@@ -60,7 +60,7 @@
    "bytes": 1081,
    "records": null,
    "last_at": "2026-12-03T00:37:37.997978+00:00",
-   "age_hours": 29.4,
+   "age_hours": 44.3,
    "cadence_hours": 720,
    "stale": null,
    "error": null,
@@ -73,8 +73,8 @@
    "files": 4,
    "bytes": 10110,
    "records": null,
-   "last_at": "2026-12-03T09:42:22+09:00",
-   "age_hours": 29.3,
+   "last_at": "2026-11-16T17:38:38+09:00",
+   "age_hours": 444.3,
    "cadence_hours": null,
    "stale": null,
    "error": null,
@@ -98,7 +98,7 @@
    "id": "obs-fresh",
    "label": "관측 원장(실측 테스트 결과) — 갱신 주기 720시간",
    "ok": true,
-   "detail": "마지막 커밋 29시간 전"
+   "detail": "마지막 커밋 44시간 전"
   },
   {
    "id": "tests",
@@ -139,7 +139,7 @@
    }
   },
   "last_success_at": "2026-12-03T00:37:37.997978+00:00",
-  "age_hours": 29.4,
+  "age_hours": 44.3,
   "observed_at": "2026-12-03T00:37:37.997978+00:00",
   "run_id": "pick-20261203T003737Z",
   "counts": {
@@ -150,15 +150,27 @@
   }
  },
  "workflow_filter": "test|Test|observability",
- "issues": [],
+ "issues": [
+  {
+   "severity": "medium",
+   "key": "obs-stale",
+   "title": "관측 원장이 36시간 넘게 갱신되지 않았어요",
+   "detail": "마지막 관측 44시간 전",
+   "count": null,
+   "action": {
+    "label": "실행 기록 보기",
+    "url": "https://github.com/pyw31337/pick/actions"
+   }
+  }
+ ],
  "storage": {
-  "bytes": 11797381,
+  "bytes": 11801799,
   "limit_bytes": 1000000000,
   "breakdown": {
    "확장 소스": 451102,
    "테스트": 10110,
    "자산": 11230392,
-   "기타": 105777
+   "기타": 110195
   }
  },
  "links": {
