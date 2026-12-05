@@ -3,10 +3,10 @@
  "service_id": "pick",
  "service_name": "렛츠픽",
  "repo": "pyw31337/pick",
- "generated_at": "2026-12-05T07:53:45+00:00",
+ "generated_at": "2026-12-05T20:34:17+00:00",
  "build": {
-  "id": "85a74e7ec9b6",
-  "built_at": "2026-12-05T07:53:45+00:00"
+  "id": "49e0137dddea",
+  "built_at": "2026-12-05T20:34:17+00:00"
  },
  "overall": {
   "level": "attn",
@@ -46,7 +46,7 @@
    "bytes": 636,
    "records": 18,
    "last_at": "2026-12-03T09:42:22+09:00",
-   "age_hours": 55.2,
+   "age_hours": 67.9,
    "cadence_hours": null,
    "stale": null,
    "error": null,
@@ -60,7 +60,7 @@
    "bytes": 1081,
    "records": null,
    "last_at": "2026-12-03T00:37:37.997978+00:00",
-   "age_hours": 55.3,
+   "age_hours": 67.9,
    "cadence_hours": 720,
    "stale": null,
    "error": null,
@@ -74,7 +74,7 @@
    "bytes": 10110,
    "records": null,
    "last_at": "2026-11-16T17:38:38+09:00",
-   "age_hours": 455.3,
+   "age_hours": 467.9,
    "cadence_hours": null,
    "stale": null,
    "error": null,
@@ -98,7 +98,7 @@
    "id": "obs-fresh",
    "label": "관측 원장(실측 테스트 결과) — 갱신 주기 720시간",
    "ok": true,
-   "detail": "마지막 커밋 55시간 전"
+   "detail": "마지막 커밋 68시간 전"
   },
   {
    "id": "tests",
@@ -139,7 +139,7 @@
    }
   },
   "last_success_at": "2026-12-03T00:37:37.997978+00:00",
-  "age_hours": 55.3,
+  "age_hours": 67.9,
   "observed_at": "2026-12-03T00:37:37.997978+00:00",
   "run_id": "pick-20261203T003737Z",
   "counts": {
@@ -155,7 +155,7 @@
    "severity": "medium",
    "key": "obs-stale",
    "title": "관측 원장이 36시간 넘게 갱신되지 않았어요",
-   "detail": "마지막 관측 55시간 전",
+   "detail": "마지막 관측 68시간 전",
    "count": null,
    "action": {
     "label": "실행 기록 보기",
@@ -164,13 +164,13 @@
   }
  ],
  "storage": {
-  "bytes": 11802109,
+  "bytes": 11802242,
   "limit_bytes": 1000000000,
   "breakdown": {
    "확장 소스": 451102,
    "테스트": 10110,
    "자산": 11230392,
-   "기타": 110505
+   "기타": 110638
   }
  },
  "links": {
