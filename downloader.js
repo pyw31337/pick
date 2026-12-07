@@ -367,8 +367,21 @@ $('#show').onclick = () => { if (savedId) api.downloads.show(savedId); };
 window.addEventListener('beforeunload', e => { if (running) { e.preventDefault(); e.returnValue = ''; } });
 
 (async () => {
+  // 확장 프로그램 밖(일반 웹 페이지)에서 이 주소를 직접 열면 chrome API 가 없다.
+  // 그때는 조용히 멈추지 말고, 어디서 여는 화면인지 알려 준다.
+  if (!api || !api.storage || !api.storage.session) {
+    ui.status('이 화면은 렛츠 픽 확장 프로그램의 저장 버튼으로 열립니다. 확장을 설치한 뒤 원본 페이지에서 다시 눌러 주세요.', 'error');
+    $('#cancel').disabled = true;
+    return;
+  }
   const key = `job:${jobId}`;
-  job = (await api.storage.session.get(key))[key];
+  try {
+    job = (await api.storage.session.get(key))[key];
+  } catch (err) {
+    ui.status(`저장 작업 정보를 읽지 못했습니다: ${err && err.message ? err.message : err}`, 'error');
+    $('#cancel').disabled = true;
+    return;
+  }
   if (!job) { ui.status('저장 작업 정보를 찾지 못했습니다. 원래 페이지에서 다시 눌러 주세요.', 'error'); $('#cancel').disabled = true; return; }
   $('#title').textContent = job.title || '영상';
   try { $('#from').textContent = `${new URL(job.referer).hostname} 에서 가져옴`; } catch { $('#from').textContent = ''; }
