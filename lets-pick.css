@@ -45,3 +45,6 @@ html{scrollbar-color:#91a59f #edf3f0;scrollbar-width:thin}
 
 /* 320px: 장식용 빛 번짐(glow)이 화면 밖으로 나가 가로 스크롤이 생기던 문제 (2026-12-09) */
 @media(max-width:620px){.hero-visual{overflow-x:clip}.glow-a{width:min(320px,80vw);height:min(320px,80vw)}}
+
+/* 2단계: 한글 섹션 라벨은 자간을 좁힌다 */
+.section-heading .eyebrow,.install-card .eyebrow,.closing .eyebrow{letter-spacing:.04em}
