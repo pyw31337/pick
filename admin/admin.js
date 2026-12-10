@@ -31,7 +31,7 @@
     while (b >= 1000 && i < 4) { b /= 1000; i++; }
     return (i > 1 ? b.toFixed(1) : Math.round(b)) + " " + u[i];
   };
-  const base = new URL("../", location.href).href;
+  const base = "https://pyw31337.github.io/pick/";
   let S = null, H = [], OBS = null, HUB = null, KEY = "svc";
   const GH = {};
 
@@ -302,46 +302,24 @@
     $("#rail").innerHTML = '<div class="grp">운영</div>' + ROUTES.map((x) => '<a href="#/' + x[0] + '" class="' + (x[0] === r ? "on" : "") + '"' + (x[0] === r ? ' aria-current="page"' : "") + ">" + x[1] + (x[0] === "quality" && nIssues ? '<span class="n">' + nIssues + "</span>" : "") + "</a>").join("")
       + '<div class="grp">바로가기</div><a class="ext" target="_blank" rel="noopener" href="../">사이트 보기</a><a class="ext" target="_blank" rel="noopener" href="' + esc(S.links.actions) + '">Actions</a><a class="ext" target="_blank" rel="noopener" href="' + esc(S.hub.hub_url) + '">렛츠허브</a>';
     $("#topMeta").innerHTML = "<span>빌드 <b>" + esc(ago(S.build.built_at)) + "</b></span><span>읽기 전용</span>";
-    $("#main").innerHTML = V[r]() + '<p class="foot">이 화면의 수치는 빌드가 남긴 실측 파일(data/admin/status.json)과 GitHub·렛츠허브의 공개 파일을 그대로 보여 줘요. 수정 기능과 비밀값은 없어요. 비밀번호 잠금은 브라우저 안의 화면 잠금이며 서버 인증이 아니에요.</p>';
+    $("#main").innerHTML = V[r]() + '<p class="foot">이 화면의 수치는 빌드가 남긴 실측 파일(data/admin/status.json)과 GitHub·렛츠허브의 공개 파일을 그대로 보여 줘요. 수정 기능과 비밀값은 없어요. 이 화면은 Cloudflare Access(구글 로그인)로 보호돼요.</p>';
     document.title = ROUTES.filter((x) => x[0] === r)[0][1] + " · 관리 · " + S.service_name;
     const chips = $("#wfChips");
     if (chips) chips.addEventListener("click", (e) => { const b = e.target.closest("[data-wf]"); if (!b) return; sessionStorage.setItem(KEY + "_wf", b.getAttribute("data-wf")); render(); });
   }
   function start() {
     document.body.classList.remove("locked");
-    $("#gate").hidden = true;
-    $("#app").hidden = false;
+    var __gate = $("#gate"); if (__gate) __gate.hidden = true;
+    var __app = $("#app"); if (__app) __app.hidden = false;
     loadAll(false).then(render).catch(() => { $("#main").innerHTML = head("오류", "상태 파일을 불러오지 못했어요", "data/admin/status.json 이 아직 만들어지지 않았을 수 있어요. 잠시 뒤 새로고침해 주세요."); });
     window.scrollTo(0, 0);
   }
   $("#main").addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (!b) return; if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-copy")); b.textContent = "복사됨"; setTimeout(() => { b.textContent = "복사"; }, 1400); });
   window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 
-  /* ---------------- 잠금·비밀번호 */
-  const form = $("#gateForm"), msg = $("#gateMsg");
-  if (!LPAuth.supported) { msg.textContent = "이 브라우저는 보안 연결(HTTPS)에서만 로그인할 수 있어요."; $("#gateBtn").disabled = true; }
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const pw = $("#gatePw").value;
-    $("#gateBtn").disabled = true;
-    LPAuth.login(pw).then((r) => {
-      $("#gateBtn").disabled = false;
-      if (r.ok) { $("#gatePw").value = ""; start(); } else { msg.textContent = r.wait ? r.wait + "초 뒤에 다시 시도해 주세요." : "비밀번호가 맞지 않아요."; $("#gatePw").select(); }
-    });
-  });
-  $("#btnOut").addEventListener("click", () => { LPAuth.logout(); location.reload(); });
-  $("#btnRefresh").addEventListener("click", () => { loadAll(true).then(render); });
-  const dlg = $("#pwDlg"), pm = $("#pwMsg");
-  $("#btnPw").addEventListener("click", () => { pm.textContent = ""; $("#pwForm").reset(); $("#pwReset").hidden = !LPAuth.isCustom(); dlg.showModal(); });
-  $("#pwCancel").addEventListener("click", () => dlg.close());
-  $("#pwReset").addEventListener("click", () => { LPAuth.resetLocal(); pm.style.color = "var(--ok)"; pm.textContent = "이 기기의 변경을 지웠어요. 기본 비밀번호로 돌아갔어요."; $("#pwReset").hidden = true; });
-  $("#pwForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    LPAuth.change($("#pwOld").value, $("#pwNew").value).then((r) => {
-      pm.style.color = r.ok ? "var(--ok)" : "var(--bad)";
-      pm.textContent = r.ok ? "비밀번호를 바꿨어요. 이 기기에서만 적용돼요." : r.reason;
-      if (r.ok) setTimeout(() => dlg.close(), 900);
-    });
-  });
-  if (LPAuth.isLoggedIn()) start();
+  var __btnOut = $("#btnOut");
+  if (__btnOut) __btnOut.addEventListener("click", function (e) { e.preventDefault(); location.href = "/"; });
+  var __btnRefresh = $("#btnRefresh");
+  if (__btnRefresh) __btnRefresh.addEventListener("click", function () { loadAll(true).then(render); });
+  start();
 })();
