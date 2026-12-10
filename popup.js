@@ -219,8 +219,8 @@ function emptyMessage() {
     return '찾은 영상이 없습니다. 영상을 한 번 재생한 뒤(인스타·페북은 영상을 화면에 띄운 뒤) ↻ 를 눌러 보세요.';
   }
   if (state.view === 'images' && state.minPx && (state.data.images || []).length) return `${state.minPx}px 이상 이미지가 없습니다. 크기 필터를 「모든 크기」로 바꿔 보세요.`;
-  if (state.view === 'svgs') return '찾은 SVG가 없습니다.';
-  if (state.view === 'fonts') return '페이지에서 @font-face 글꼴을 찾지 못했습니다.';
+  if (state.view === 'svgs') return '찾은 SVG가 없습니다. 이 페이지에는 SVG가 없거나 아직 불러오지 않은 것일 수 있습니다. 페이지를 스크롤한 뒤 ↻ 를 눌러 보세요.';
+  if (state.view === 'fonts') return '페이지에서 @font-face 글꼴을 찾지 못했습니다. 이 페이지는 시스템 글꼴만 쓰고 있을 수 있습니다. 다른 페이지에서 다시 시도해 보세요.';
   return '찾은 이미지가 없습니다. 페이지를 아래로 스크롤해 이미지를 불러온 뒤 ↻ 를 눌러 보세요.';
 }
 
@@ -683,7 +683,7 @@ function loadHistory() {
     box.textContent = '';
     const rows = (data.slHistory || []).slice(0, 8);
     if (!rows.length) {
-      box.innerHTML = '<p class="empty small">아직 기록이 없습니다.</p>';
+      box.innerHTML = '<p class="empty small">아직 기록이 없습니다. 미디어를 저장하거나 URL을 복사하면 여기에 남습니다.</p>';
       return;
     }
     rows.forEach(row => {
@@ -720,3 +720,4 @@ api.storage.local.get('slPrefs', data => {
 });
 loadHistory();
 loadShortcutLabel();
+
