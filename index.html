@@ -78,11 +78,14 @@
       </header>
 
       <main>
+        <!-- TODO(데이터 신선도): 이 랜딩에는 표시할 데이터 메타(data/*.json)가 없다.
+             최신 버전은 manifest.json 의 version 필드(v1.5.0)만 알 수 있고 릴리스 날짜 필드는 없다.
+             날짜를 하드코딩하지 말고, 릴리스 날짜를 어딘가에 기록하게 되면 그 값을 여기에 표시할 것. -->
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
           <p class="eyebrow"><span class="status-dot"></span> Chromium 확장 프로그램 · v1.5.0</p>
             <h1 id="hero-title">웹에서 만난 파일,<br /><em>정확하게 고르세요.</em></h1>
-            <p class="hero-lede">Let's Pick은 지금 보고 있는 페이지의 이미지·영상·SVG를 찾아 한눈에 보여줍니다. 원본 주소와 메타데이터를 확인하고, 필요한 형식으로 저장할 수 있어요.</p>
+            <p class="hero-lede">Let's Pick은 지금 보고 있는 페이지의 이미지·영상·SVG를 찾아 한눈에 보여줍니다. 원본 주소와 메타데이터를 확인하고, 필요한 형식으로 저장할 수 있어요. 지금 바로: 아래에서 확장 프로그램을 내려받고, 원하는 페이지에서 Alt+클릭하면 원본을 확인하고 저장할 수 있습니다.</p>
             <div class="hero-actions">
               <a class="button button-primary" href="./assets/lets-pick-v1.5.0.zip" download><svg class="button-icon" aria-hidden="true"><use href="#icon-download" /></svg> v1.5.0 다운로드</a>
               <a class="button button-secondary" href="https://github.com/pyw31337/pick" target="_blank" rel="noreferrer"><svg class="button-icon" aria-hidden="true"><use href="#icon-source" /></svg> GitHub에서 소스 보기</a>
@@ -156,3 +159,4 @@
     </div>
   </body>
 </html>
+
