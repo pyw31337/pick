@@ -323,3 +323,20 @@
   if (__btnRefresh) __btnRefresh.addEventListener("click", function () { loadAll(true).then(render); });
   start();
 })();
+
+
+/* ── 기기 작업 — 아이맥·맥미니가 이 서비스에서 한 일 ─────────────────────────────
+ * 공용 위젯(lets/js/lets-machine-widget.js)을 붙여 본문 아래에 두 기기의 오늘 작업과
+ * 일별 추이를 한 줄로 보여 줍니다. 위젯은 렛츠허브의 공개 집계 파일만 읽습니다. */
+(function () {
+  function boot() {
+    if (window.LetsMachineWidget) { window.LetsMachineWidget.mountSection('pick'); return; }
+    var s = document.createElement('script');
+    s.src = 'https://pyw31337.github.io/lets/js/lets-machine-widget.js';
+    s.defer = true;
+    s.onload = function () { if (window.LetsMachineWidget) window.LetsMachineWidget.mountSection('pick'); };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
