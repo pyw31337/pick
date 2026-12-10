@@ -59,25 +59,104 @@
   const dot = (cls) => '<span class="dot ' + cls + '"></span>';
   const stCls = (s) => (s === "success" ? "ok" : (s === "partial" || s === "degraded" || s === "observed" || s === "recorded" ? "warn" : (!s || s === "not_started" || s === "manual" || s === "unknown" || s === "pending_pages_deployment" ? "" : "bad")));
   const stWord = { success: "정상", partial: "일부 실패", failed: "실패", failure: "실패", not_started: "시작 전", manual: "수동 입력", unknown: "미확인", degraded: "주의", observed: "관측", recorded: "기록", artifact_built: "빌드 완료", pending_pages_deployment: "배포 대기" };
-  function delta(cur, key) {
-    const pts = H.filter((p) => p.kpis && p.kpis[key] != null);
-    if (pts.length < 2 || cur == null) return '<span class="flat">추이 쌓는 중</span>';
-    const d = cur - pts[pts.length - 2].kpis[key];
-    if (!d) return '<span class="flat">지난 빌드와 같음</span>';
-    return '<b class="' + (d > 0 ? "up" : "down") + '">' + (d > 0 ? "+" : "") + num(d) + "</b> 지난 빌드 대비";
+  /* ---------- 누적 데이터 데일리 차트 (LDS §20 공통 규칙) ----------
+   * 누적 값만 숫자로 두지 않고, KST 날짜별 추이선과 일일 증가량 막대를 함께 그린다.
+   * 원천: data/admin/history.json (빌드마다 한 점, 시각은 built_at UTC) → KST 날짜로 묶는다.
+   * 같은 KST 날짜에 여러 빌드가 있으면 그날 마지막 빌드 값을 쓴다. 값이 없는 날은 만들지 않는다. */
+  const DAY = 86400000;
+  function kstDay(iso) {
+    if (!iso) return null;
+    const t = new Date(iso);
+    if (isNaN(t.getTime())) return null;
+    return new Date(t.getTime() + 9 * 3600000).toISOString().slice(0, 10);
   }
-  function chart(get, label, color) {
-    const pts = H.filter((p) => get(p) != null);
-    if (pts.length < 2) return '<p class="empty">추이를 쌓는 중이에요. 하루 이상 쌓이면 그려져요.</p>';
-    const W = 640, Hh = 150, pad = 28, vals = pts.map(get);
-    let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-    if (hi === lo) { hi += 1; lo -= 1; }
-    const x = (i) => pad + (i * (W - pad * 2)) / (pts.length - 1), y = (v) => Hh - 24 - ((v - lo) / (hi - lo)) * (Hh - 52);
-    const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(get(p)).toFixed(1)).join(" ");
-    const area = line + " L" + x(pts.length - 1).toFixed(1) + " " + (Hh - 24) + " L" + x(0).toFixed(1) + " " + (Hh - 24) + " Z";
-    const lbl = [0, pts.length - 1].map((i) => '<text x="' + x(i) + '" y="' + (Hh - 6) + '" text-anchor="' + (i ? "end" : "start") + '">' + esc(pts[i].date.slice(5)) + "</text>").join("")
-      + '<text x="' + (W - pad) + '" y="14" text-anchor="end">' + num(vals[vals.length - 1]) + "</text>";
-    return '<svg class="chart" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="' + esc(label) + ' 추이"><path d="' + area + '" fill="' + color + '" opacity=".1"/><path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round"/>' + lbl + "</svg>";
+  function seriesOf(key) {
+    const byDay = {};
+    (H || []).forEach((p) => {
+      const v = p.kpis ? p.kpis[key] : null;
+      const day = kstDay(p.built_at) || p.date;
+      if (day && typeof v === "number") byDay[day] = v;
+    });
+    const days = Object.keys(byDay).sort();
+    return days.map((day, i) => ({
+      date: day,
+      count: byDay[day],
+      delta: i ? byDay[day] - byDay[days[i - 1]] : null,
+      gap_days: i ? Math.max(1, Math.round((new Date(day) - new Date(days[i - 1])) / DAY)) : null,
+    }));
+  }
+  function delta(cur, key) {
+    if (cur == null) return '<span class="flat">값 없음</span>';
+    const pts = seriesOf(key);
+    if (pts.length < 1) return '<span class="flat">추이 쌓는 중</span>';
+    const today = kstDay(new Date().toISOString());
+    const last = pts[pts.length - 1];
+    const prev = last.date === today && pts.length > 1 ? pts[pts.length - 2] : (last.date === today ? null : last);
+    if (!prev) return '<span class="flat">비교 대기</span>';
+    const d = cur - prev.count;
+    const gap = Math.round((new Date(today) - new Date(prev.date)) / DAY);
+    const word = gap === 1 ? "전일 대비" : "직전 관측(" + prev.date.slice(5).replace("-", ".") + ") 대비";
+    if (!d) return '<span class="flat">0 · ' + word + "</span>";
+    return '<b class="' + (d > 0 ? "up" : "down") + '">' + (d > 0 ? "+" : "") + num(d) + "</b> " + word;
+  }
+  const fmtDay = (day) => String(day || "").slice(5).replace("-", ".");
+  function chart(get, label) {
+    const pts = seriesOfPoints(get);
+    if (pts.length < 2) return '<p class="empty">추이를 쌓는 중이에요. 하루 더 쌓이면 일자별 차트가 그려집니다.</p>';
+    const unit = "건";
+    const W = 640, Hh = 200, padL = 8, padR = 8, padT = 12;
+    const lineBottom = Math.round(Hh * 0.58), negMax = 14, barZero = Hh - 22 - negMax, barTop = lineBottom + 8;
+    const slot = (W - padL - padR) / pts.length, barW = Math.max(3, Math.min(26, slot * 0.62));
+    const counts = pts.map((p) => p.count);
+    let lo = Math.min.apply(null, counts), hi = Math.max.apply(null, counts);
+    if (hi === lo) { lo -= 1; hi += 1; }   // 변동이 없는 구간은 선을 가운데에 둔다
+    const ds = pts.map((p) => p.delta).filter((d) => typeof d === "number");
+    const up = Math.max.apply(null, ds.filter((d) => d > 0).concat([0]));
+    const down = Math.max.apply(null, ds.filter((d) => d < 0).map(Math.abs).concat([0]));
+    const xAt = (i) => padL + slot * i + slot / 2;
+    const yC = (v) => padT + (1 - (v - lo) / (hi - lo)) * (lineBottom - padT);
+    const yD = (d) => (d == null ? barZero : d >= 0 ? barZero - Math.max(d === 0 ? 1.6 : 2, (d / Math.max(1, up)) * (barZero - barTop - 2)) : barZero + Math.max(2, (Math.abs(d) / Math.max(1, down)) * negMax));
+    const line = pts.map((p, i) => (i ? "L" : "M") + xAt(i).toFixed(1) + " " + yC(p.count).toFixed(1)).join(" ");
+    const area = line + " L" + xAt(pts.length - 1).toFixed(1) + " " + lineBottom + " L" + xAt(0).toFixed(1) + " " + lineBottom + " Z";
+    const bars = pts.map((p, i) => {
+      const d = typeof p.delta === "number" ? p.delta : null, y = yD(d), h = Math.abs(y - barZero);
+      const fill = d == null || d === 0 ? "#d7dce5" : d > 0 ? "#1d4ed8" : "#c02626";
+      return '<rect class="dc-bar" data-date="' + esc(p.date) + '" data-count="' + p.count + '" data-delta="' + (d == null ? "" : d) + '" x="' + (xAt(i) - barW / 2).toFixed(1) + '" y="' + Math.min(y, barZero).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + fill + '"><title>' + esc(p.date + " · " + num(p.count) + unit + (d == null ? "" : " · " + (d > 0 ? "+" : "") + num(d) + unit)) + "</title></rect>";
+    }).join("");
+    const dots = pts.map((p, i) => '<circle class="dc-bar" data-date="' + esc(p.date) + '" data-count="' + p.count + '" data-delta="' + (typeof p.delta === "number" ? p.delta : "") + '" cx="' + xAt(i).toFixed(1) + '" cy="' + yC(p.count).toFixed(1) + '" r="' + (i === pts.length - 1 ? 4 : 2.6) + '" fill="' + (i === pts.length - 1 ? "#1d4ed8" : "#fff") + '" stroke="#1d4ed8" stroke-width="1.8"></circle>').join("");
+    const first = pts[0], last = pts[pts.length - 1], ld = typeof last.delta === "number" ? last.delta : null;
+    const word = ld == null ? "비교 없음" : (ld > 0 ? "+" : "") + num(ld) + unit + " " + (((last.gap_days || 1) === 1) ? "전일 대비" : "직전 " + fmtDay(pts[pts.length - 2].date) + " 대비");
+    const cls = ld == null ? "flat" : ld > 0 ? "up" : ld < 0 ? "down" : "flat";
+    return '<div class="dchart" data-unit="' + unit + '">'
+      + '<div class="dchart-head' + (label ? "" : " no-title") + '">' + (label ? '<span class="dchart-title">' + esc(label) + '</span>' : "") + '<span class="dchart-now tnum">' + num(last.count) + unit + ' <b class="dchart-delta ' + cls + '">' + esc(word) + '</b></span></div>'
+      + '<svg viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="' + esc(label + " 일자별 추이. " + first.date + " " + num(first.count) + unit + " → " + last.date + " " + num(last.count) + unit) + '">'
+      + [0, 1, 2].map((g) => '<line x1="' + padL + '" y1="' + (padT + (lineBottom - padT) * g / 2).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + (padT + (lineBottom - padT) * g / 2).toFixed(1) + '" stroke="#eef0f4"/>').join("")
+      + '<path d="' + area + '" fill="rgba(29,78,216,.08)"/>'
+      + '<path d="' + line + '" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<line x1="' + padL + '" y1="' + barZero + '" x2="' + (W - padR) + '" y2="' + barZero + '" stroke="#e5e7ec"/>'
+      + '<line x1="' + padL + '" y1="' + (barTop - 4) + '" x2="' + (W - padR) + '" y2="' + (barTop - 4) + '" stroke="#e5e7ec" stroke-dasharray="3 4"/>'
+      + dots + bars
+      + '<text x="' + padL + '" y="' + (Hh - 4) + '">' + esc(first.date) + '</text>'
+      + '<text x="' + (W - padR) + '" y="' + (Hh - 4) + '" text-anchor="end">' + esc(last.date) + '</text>'
+      + '<text x="' + padL + '" y="' + (barTop + 8) + '" style="font-size:10.5px">일일 증가량</text>'
+      + '</svg>'
+      + '<div class="dchart-read tnum">' + esc(last.date + " · " + num(last.count) + unit + (ld == null ? "" : " · " + (ld > 0 ? "+" : "") + num(ld) + unit)) + '</div>'
+      + "</div>";
+  }
+  function seriesOfPoints(get) {
+    const byDay = {};
+    (H || []).forEach((p) => {
+      const v = get(p);
+      const day = kstDay(p.built_at) || p.date;
+      if (day && typeof v === "number") byDay[day] = v;
+    });
+    const days = Object.keys(byDay).sort();
+    return days.map((day, i) => ({
+      date: day,
+      count: byDay[day],
+      delta: i ? byDay[day] - byDay[days[i - 1]] : null,
+      gap_days: i ? Math.max(1, Math.round((new Date(day) - new Date(days[i - 1])) / DAY)) : null,
+    }));
   }
   const kpi = (k) => '<div class="kpi"><div class="l">' + esc(k.label) + '</div><div class="v">' + num(k.value) + (k.unit ? '<small style="font-size:16px;margin-left:4px">' + esc(k.unit) + "</small>" : "") + '</div><div class="d">' + (k.note ? esc(k.note) + " · " : "") + delta(k.value, k.key) + "</div></div>";
   function issueRow(i) {
@@ -99,6 +178,15 @@
   const card = (t, sub, body) => '<div class="card"><h2 style="font-size:20px;font-weight:800;letter-spacing:-.04em;margin-bottom:6px">' + esc(t) + "</h2>" + (sub ? '<p style="font-size:14px;color:var(--mute);margin-bottom:12px">' + sub + "</p>" : "") + body + "</div>";
   const dsState = (d) => (d.error ? ["bad", "읽지 못함"] : d.records === 0 && d.files ? ["bad", "비어 있음"] : d.stale === "high" ? ["bad", "오래됨"] : d.stale ? ["warn", "갱신 늦음"] : d.files ? ["ok", "정상"] : ["", "파일 없음"]);
 
+  /* 누적 데이터 증가 — KPI 중 이력이 2일 이상 쌓인 값을 일자별 차트로 (§20) */
+  function dailySection() {
+    const rows = (S.kpis || []).filter((k) => typeof k.value === "number" && seriesOf(k.key).length >= 2).slice(0, 4);
+    if (!rows.length) return "";
+    return '<section class="sec"><h2>누적 데이터 증가</h2>'
+      + '<p class="sub">KST 날짜별 누적 값과 그날 늘어난 양(막대)이에요. 값이 없는 날은 비워 두고 선을 잇습니다. 막대나 점을 누르면 그날 값이 보여요.</p>'
+      + '<div class="grid g2">' + rows.map((k) => card(k.label, (k.unit ? k.unit + " 단위" : "누적") + " · KST 날짜별 누적 값과 일일 증가량", chart((p) => (p.kpis ? p.kpis[k.key] : null), ""))).join("") + "</div></section>";
+  }
+
   /* ---------------- 화면 */
   const V = {};
   V.overview = function () {
@@ -112,6 +200,7 @@
       + (lastRun ? "마지막 실행 " + esc(lastRun.name) + " · " + esc(ago(lastRun.created_at)) + " · " + esc(lastRun.conclusion === "success" ? "성공" : lastRun.conclusion || "진행 중") : "수집 실행 기록은 ‘배포·빌드’ 화면에서 봐요") + "</p></div>"
       + '<div class="pills">' + (o.high ? '<span class="pill">높음 ' + o.high + "</span>" : "") + (o.medium ? '<span class="pill">보통 ' + o.medium + "</span>" : "") + (o.low ? '<span class="pill">낮음 ' + o.low + "</span>" : "") + "</div></section>"
       + '<section class="sec"><div class="grid g4">' + (S.kpis || []).slice(0, 8).map(kpi).join("") + "</div></section>"
+      + dailySection()
       + '<section class="sec"><h2>먼저 볼 항목</h2><div class="card" style="margin-top:14px">' + iss + "</div>" + (S.issues.length > 4 ? '<p style="margin-top:12px"><a class="link" href="#/quality">전체 ' + S.issues.length + "건 보기 →</a></p>" : "") + "</section>"
       + '<section class="sec"><div class="cols">' + card("자료 갱신 상태", "원본 자료별 마지막 갱신", ds || '<p class="empty">등록된 자료가 없어요.</p>')
       + card("최근 실행", "GitHub Actions", GH.runs ? GH.runs.slice(0, 4).map((r2) => '<div style="padding:12px 0;border-top:1px solid var(--line);font-size:14px">' + dot(r2.status !== "completed" ? "live" : r2.conclusion === "success" ? "ok" : "bad") + "<b>" + esc(r2.name) + '</b><span style="color:var(--mute)"> · ' + esc(ago(r2.created_at)) + "</span></div>").join("") + '<p style="margin-top:12px"><a class="link" href="#/deploy">전체 보기 →</a></p>' : '<p class="empty">GitHub 기록을 불러오지 못했어요.</p>') + "</div></section>";
@@ -189,6 +278,20 @@
       + '<section class="sec"><h2>바로가기</h2><div class="card"><div style="display:flex;gap:6px 22px;flex-wrap:wrap">'
       + Object.keys(S.links).map((k) => '<a class="link" target="_blank" rel="noopener" href="' + esc(S.links[k]) + '">' + esc({ site: "사이트", repo: "저장소", actions: "Actions", issues: "이슈", pulls: "PR", pages_settings: "Pages 설정", docs: "운영 문서" }[k] || k) + " ↗</a>").join("") + "</div></div></section>";
   };
+
+  /* 데일리 차트 값 읽기 — 모바일에는 hover가 없다 */
+  document.addEventListener("click", (ev) => {
+    const t = ev.target && ev.target.closest ? ev.target.closest(".dc-bar") : null;
+    if (!t) return;
+    const box = t.closest(".dchart");
+    if (!box) return;
+    const read = box.querySelector(".dchart-read");
+    if (!read) return;
+    const d = t.getAttribute("data-delta");
+    read.textContent = t.getAttribute("data-date") + " · " + num(Number(t.getAttribute("data-count"))) + (box.getAttribute("data-unit") || "건")
+      + (d === "" || d == null ? "" : " · " + (Number(d) > 0 ? "+" : "") + num(Number(d)) + (box.getAttribute("data-unit") || "건"));
+    box.querySelectorAll(".dc-bar").forEach((el) => el.classList.toggle("is-picked", el === t));
+  });
 
   /* ---------------- 라우터 */
   const ROUTES = [["overview", "개요"], ["pipeline", "수집 파이프라인"], ["deploy", "배포·빌드"], ["quality", "데이터 품질"], ["storage", "저장소"], ["hub", "연동"]];
