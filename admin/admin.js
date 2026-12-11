@@ -138,7 +138,7 @@
       + dots + bars
       + '<text x="' + padL + '" y="' + (Hh - 4) + '">' + esc(first.date) + '</text>'
       + '<text x="' + (W - padR) + '" y="' + (Hh - 4) + '" text-anchor="end">' + esc(last.date) + '</text>'
-      + '<text x="' + padL + '" y="' + (barTop + 8) + '" style="font-size:10.5px">일일 증가량</text>'
+      + '<text x="' + padL + '" y="' + (barTop + 8) + '" style="font-size:12px">일일 증가량</text>'
       + '</svg>'
       + '<div class="dchart-read tnum">' + esc(last.date + " · " + num(last.count) + unit + (ld == null ? "" : " · " + (ld > 0 ? "+" : "") + num(ld) + unit)) + '</div>'
       + "</div>";
