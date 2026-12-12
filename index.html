@@ -6,17 +6,19 @@
     <meta name="theme-color" content="#f7f8f6" />
     <meta name="description" content="Let's Pick — 웹페이지의 이미지·영상·SVG 원본을 찾아 확인하고 저장하는 Chromium 확장 프로그램." />
     <title>Let's Pick — 웹에서 발견한 파일을, 정확하게 고르세요</title>
-    <link rel="stylesheet" href="./lets-pick.css" />
+    <link rel="stylesheet" href="https://pyw31337.github.io/lets/sdk/lds-tokens.css?v=1.0.0">
+    <link rel="stylesheet" href="https://pyw31337.github.io/lets/sdk/lds-base.css?v=1.0.0">
+    <link rel="stylesheet" href="./lets-pick.css?v=20261212a" />
     <style>
-      .note-foot{grid-column:1 / -1;display:flex;align-items:center;gap:10px;padding:11px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;min-height:0}
-      .note-foot .note-mark{width:18px;height:18px;margin:0;font-size:12px}
-      .note-foot h3{font-size:12px;margin:0;color:#5f6b73}
-      .note-foot p{font-size:12px;line-height:1.5;margin:0;color:#5f6b73}
+      .note-foot{grid-column:1 / -1;display:flex;align-items:center;gap:var(--lds-sp-3, 12px);padding:var(--lds-sp-3, 12px) 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;min-height:0}
+      .note-foot .note-mark{width:18px;height:18px;margin:0;font-size:var(--lds-fs-caption, 12px)}
+      .note-foot h3{font-size:var(--lds-fs-caption, 12px);margin:0;color:#5f6b73}
+      .note-foot p{font-size:var(--lds-fs-caption, 12px);line-height:1.5;margin:0;color:#5f6b73}
       .inline-link{color:var(--mint);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}
-      .install-screenshot{display:grid;grid-template-columns:minmax(220px,.3fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:42px;padding-top:28px;border-top:1px solid rgba(255,255,255,.12)}
-      .screenshot-kicker{font:500 12px 'DM Mono',monospace;letter-spacing:.1em;color:var(--mint)}
-      .screenshot-copy h3{font-size:20px;letter-spacing:-.05em;margin:12px 0 10px}.screenshot-copy p{font-size:12px;line-height:1.75;color:#aeb8bf;margin-bottom:16px}.install-screenshot figure{margin:0;min-width:0;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#10151d;box-shadow:0 16px 32px rgba(0,0,0,.24)}.install-screenshot img{display:block;width:100%;height:clamp(240px,28vw,330px);object-fit:contain;object-position:center;border-radius:9px;background:#fff}.install-screenshot figcaption{font-size:12px;color:#829098;margin-top:8px}
-      @media(max-width:620px){.note-foot{align-items:flex-start}.note-foot p{font-size:12px}}
+      .install-screenshot{display:grid;grid-template-columns:minmax(220px,.3fr) minmax(0,1fr);gap:var(--lds-sp-6, 24px);align-items:center;margin-top:var(--lds-sp-10, 40px);padding-top:var(--lds-sp-6, 24px);border-top:1px solid rgba(255,255,255,.12)}
+      .screenshot-kicker{font:500 var(--lds-fs-caption, 12px) 'DM Mono',monospace;letter-spacing:.1em;color:var(--mint)}
+      .screenshot-copy h3{font-size:var(--lds-fs-h3, 20px);letter-spacing:-.05em;margin:var(--lds-sp-3, 12px) 0 var(--lds-sp-3, 12px)}.screenshot-copy p{font-size:var(--lds-fs-caption, 12px);line-height:1.75;color:#aeb8bf;margin-bottom:var(--lds-sp-4, 16px)}.install-screenshot figure{margin:0;min-width:0;padding:var(--lds-sp-4, 16px);border:1px solid rgba(255,255,255,.1);border-radius:var(--lds-r-lg, 16px);background:#10151d;box-shadow:0 16px 32px rgba(0,0,0,.24)}.install-screenshot img{display:block;width:100%;height:clamp(240px,28vw,330px);object-fit:contain;object-position:center;border-radius:var(--lds-r-md, 10px);background:#fff}.install-screenshot figcaption{font-size:var(--lds-fs-caption, 12px);color:#829098;margin-top:var(--lds-sp-2, 8px)}
+      @media(max-width:620px){.note-foot{align-items:flex-start}.note-foot p{font-size:var(--lds-fs-caption, 12px)}}
       @media(max-width:760px){.install-screenshot{grid-template-columns:1fr}.screenshot-copy p{max-width:440px}}
     </style>
 
@@ -129,11 +131,11 @@
           <div class="install-card">
             <div class="section-heading"><p class="eyebrow">설치하기</p><h2 id="install-title">설치부터 사용까지,<br /><em>처음 한 번만 익히면 돼요.</em></h2></div>
             <div class="guide-columns">
-              <div class="guide-block"><div class="guide-label"><span class="guide-icon icon-line"><svg viewBox="0 0 32 32"><path d="M6 8h20v16H6z"/><path d="M10 12h12M10 16h8M10 20h10"/></svg></span><span>설치 방법</span></div><ol class="steps"><li><span>1</span><div><strong>ZIP 다운로드</strong><p>최신 버전 받기 버튼을 눌러 파일을 내려받습니다.</p></div></li><li><span>2</span><div><strong>압축 해제</strong><p>ZIP을 원하는 폴더에 풀어 둡니다.</p></div></li><li><span>3</span><div><strong>확장 프로그램 로드</strong><p><a class="inline-link" href="chrome://extensions">chrome://extensions</a>에서 개발자 모드를 켜고 압축해제된 확장 프로그램을 불러옵니다.</p></div></li></ol></div>
+              <div class="guide-block"><div class="guide-label"><span class="guide-icon icon-line"><svg viewBox="0 0 32 32"><path d="M6 8h20v16H6z"/><path d="M10 12h12M10 16h8M10 20h10"/></svg></span><span>설치 방법</span></div><ol class="steps"><li><span>1</span><div><strong>ZIP 다운로드</strong><p>최신 버전 받기 버튼을 눌러 파일을 내려받습니다.</p></div></li><li><span>2</span><div><strong>압축 해제</strong><p>ZIP을 원하는 폴더에 풀어 둡니다.</p></div></li><li><span>3</span><div><strong>확장 프로그램 로드</strong><p><button type="button" class="inline-link" data-copy-addr="chrome://extensions" style="background:none;border:0;padding:0;cursor:pointer;font:inherit">chrome://extensions</button>에서 개발자 모드를 켜고 압축해제된 확장 프로그램을 불러옵니다. (주소창에 직접 입력하거나, 주소를 눌러 복사하세요.)</p></div></li></ol></div>
               <div class="guide-block guide-use"><div class="guide-label"><span class="guide-icon icon-line"><svg viewBox="0 0 32 32"><path d="M16 4v24M4 16h24"/><circle cx="16" cy="16" r="10"/></svg></span><span>사용 방법</span></div><ol class="steps"><li><span>1</span><div><strong>웹페이지 열기</strong><p>이미지·영상·SVG가 있는 페이지로 이동합니다.</p></div></li><li><span>2</span><div><strong>Alt + 클릭</strong><p>원하는 미디어 위에서 <b>Alt</b> 키를 누른 채 클릭합니다.</p></div></li><li><span>3</span><div><strong>Let's Pick에서 처리</strong><p>탭을 고르고 URL 보기·복사·저장·변환 기능을 사용합니다.</p></div></li></ol></div>
             </div>
             <div class="install-screenshot">
-              <div class="screenshot-copy"><span class="screenshot-kicker">SEE IT IN ACTION</span><h3>화면은 이렇게 생겼어요.</h3><a class="inline-link" href="chrome://extensions">chrome://extensions 바로 열기 <svg class="ui-icon ui-icon-inline" aria-hidden="true"><use href="#icon-external" /></svg></a></div>
+              <div class="screenshot-copy"><span class="screenshot-kicker">SEE IT IN ACTION</span><h3>화면은 이렇게 생겼어요.</h3><button type="button" class="inline-link" data-copy-addr="chrome://extensions" style="background:none;border:0;padding:0;cursor:pointer;font:inherit">chrome://extensions 주소 복사</button></div>
               <figure><img src="./assets/chrome-extensions-install.png?v=1.5.0" alt="실제 브라우저 확장앱 관리 화면에 표시된 Let's Pick 카드" /><figcaption>실제 확장앱 관리 화면에서 확인한 Let's Pick 카드</figcaption></figure>
             </div>
             <div class="install-actions"><a class="button button-primary" href="./assets/lets-pick-v1.5.0.zip" download><svg class="button-icon" aria-hidden="true"><use href="#icon-download" /></svg> v1.5.0 다운로드</a><a class="text-link" href="https://github.com/pyw31337/pick/releases" target="_blank" rel="noreferrer">릴리스·변경 내역 보기 <svg class="ui-icon ui-icon-inline" aria-hidden="true"><use href="#icon-external" /></svg></a></div>
@@ -156,7 +158,7 @@
         <section class="closing" aria-labelledby="closing-title"><p class="eyebrow">지금 시작하기</p><h2 id="closing-title">필요한 파일만,<br /><em>가볍게 골라보세요.</em></h2><a class="button button-light" href="./assets/lets-pick-v1.5.0.zip" download><svg class="button-icon" aria-hidden="true"><use href="#icon-download" /></svg> v1.5.0 다운로드</a></section>
       </main>
 
-      <footer class="site-footer"><span>© 2026 Let's Pick</span><a href="https://pyw31337.github.io/lets/">렛츠 허브로 돌아가기</a><a href="https://github.com/pyw31337/pick" target="_blank" rel="noreferrer">github.com/pyw31337/pick <svg class="ui-icon ui-icon-inline" aria-hidden="true"><use href="#icon-external" /></svg></a></footer>
+      <footer class="site-footer"><span>© 2026 Let's Pick</span><a href="https://github.com/pyw31337/pick" target="_blank" rel="noreferrer">github.com/pyw31337/pick <svg class="ui-icon ui-icon-inline" aria-hidden="true"><use href="#icon-external" /></svg></a></footer>
     </div>
 
     <script>
@@ -178,6 +180,7 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
       })();
     </script>
-  </body>
+    <script>(function(){function toast(msg){var t=document.getElementById('copy-addr-toast');if(!t){t=document.createElement('div');t.id='copy-addr-toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#17201b;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center';document.body.appendChild(t);}t.textContent=msg;t.style.opacity='1';clearTimeout(t._timer);t._timer=setTimeout(function(){t.style.opacity='0';},2600);}function fallback(addr){try{var ta=document.createElement('textarea');ta.value=addr;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);return ok;}catch(e){return false;}}document.addEventListener('click',function(e){var btn=e.target.closest?e.target.closest('[data-copy-addr]'):null;if(!btn)return;var addr=btn.getAttribute('data-copy-addr');function done(ok){toast(ok?'주소를 복사했습니다 — 주소창에 붙여넣으세요':'복사에 실패했습니다 — 주소창에 '+addr+'를 직접 입력하세요.');}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(addr).then(function(){done(true);},function(){done(fallback(addr));});}else{done(fallback(addr));}});})();</script> </body>
+</body>
 </html>
 
