@@ -5,22 +5,22 @@
 <link rel="stylesheet" href="lds-controls.css">
 <style>
   :root{--brand:#3ecf8e;--bg:#1c1c1c;--fg:#ededed;--muted:#9a9a9a;--border:#343434;--surface:#242424}
-  body{font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:var(--fg);background:var(--bg)}
-  h1{font-size:22px;font-weight:650;letter-spacing:-.4px;margin-bottom:4px}
-  h1 small{color:var(--muted);font-size:12px;margin-left:8px}
-  h2{font-size:15px;margin:28px 0 8px;color:var(--brand)}
+  body{font:var(--lds-fs-body, 15px)/1.6 ui-sans-serif,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:var(--lds-page-max-narrow,880px);margin:var(--lds-sp-10, 40px) auto;padding:0 var(--lds-sp-5, 20px);color:var(--fg);background:var(--bg)}
+  h1{font-size:var(--lds-fs-h2, 24px);font-weight:600;letter-spacing:-.4px;margin-bottom:var(--lds-sp-1, 4px)}
+  h1 small{color:var(--muted);font-size:var(--lds-fs-caption, 12px);margin-left:var(--lds-sp-2, 8px)}
+  h2{font-size:var(--lds-fs-body, 15px);margin:var(--lds-sp-6, 24px) 0 var(--lds-sp-2, 8px);color:var(--brand)}
   p,li{color:var(--muted)}
   b{color:var(--fg)}
-  kbd{background:var(--surface);border:1px solid var(--border);padding:1px 6px;border-radius:4px;font-size:12px;color:var(--fg)}
-  .card{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:14px 16px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border)}
+  kbd{background:var(--surface);border:1px solid var(--border);padding:1px var(--lds-sp-2, 8px);border-radius:var(--lds-r-sm, 6px);font-size:var(--lds-fs-caption, 12px);color:var(--fg)}
+  .card{border:1px solid var(--border);background:var(--surface);border-radius:var(--lds-r-md, 10px);padding:var(--lds-sp-4, 16px) var(--lds-sp-4, 16px)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:var(--lds-sp-4, 16px);padding:var(--lds-sp-3, 12px) 0;border-bottom:1px solid var(--border)}
   .row:last-child{border-bottom:0}
-  .row span small{display:block;color:var(--muted);font-size:12px}
-  input[type=text],select{height:32px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg);padding:0 9px;font:inherit}
+  .row span small{display:block;color:var(--muted);font-size:var(--lds-fs-caption, 12px)}
+  input[type=text],select{height:32px;border:1px solid var(--border);border-radius:var(--lds-r-sm, 6px);background:var(--bg);color:var(--fg);padding:0 var(--lds-sp-2, 8px);font:inherit;font-size:var(--lds-input-fs,16px)}
   input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand)}
-  button{height:34px;border:1px solid var(--brand);border-radius:6px;background:var(--brand);color:#111;font:600 13px/1 inherit;padding:0 14px;cursor:pointer}
-  #saved{color:var(--brand);font-size:12px;margin-left:8px}
-  ul{padding-left:20px}
+  button{height:34px;border:1px solid var(--brand);border-radius:var(--lds-r-sm, 6px);background:var(--brand);color:#111;font:inherit;font-size:var(--lds-fs-sm,13px);font-weight:600;padding:0 var(--lds-sp-4, 16px);cursor:pointer}
+  #saved{color:var(--brand);font-size:var(--lds-fs-caption, 12px);margin-left:var(--lds-sp-2, 8px)}
+  ul{padding-left:var(--lds-sp-5, 20px)}
 </style>
 <h1>Let's Pick <small id="ver"></small></h1>
 
