@@ -1,0 +1,34 @@
+name: 디자인 가드
+
+# lets 의 sdk/check-design.mjs 를 받아 디자인 위반을 경고로만 보고한다(차단하지 않음).
+# PR 은 경로 필터 없이, main push 는 디자인 관련 확장자 변경 시에만 실행한다.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.html'
+      - '**.css'
+      - '**.js'
+      - '**.jsx'
+      - '**.ts'
+      - '**.tsx'
+      - '**.vue'
+      - '.github/workflows/design-guard.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  design-guard:
+    name: 디자인 검사 (경고 모드)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check-design 실행 (경고 모드)
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 3 -o /tmp/check-design.mjs https://raw.githubusercontent.com/pyw31337/lets/main/sdk/check-design.mjs
+          sha256sum /tmp/check-design.mjs
+          node /tmp/check-design.mjs .
