@@ -19,7 +19,7 @@
   input[type=text],select{height:32px;border:1px solid var(--border);border-radius:var(--lds-r-sm, 6px);background:var(--bg);color:var(--fg);padding:0 var(--lds-sp-2, 8px);font:inherit;font-size:var(--lds-input-fs,16px)}
   input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand)}
   button{height:34px;border:1px solid var(--brand);border-radius:var(--lds-r-sm, 6px);background:var(--brand);color:#111;font:inherit;font-size:var(--lds-fs-sm,13px);font-weight:600;padding:0 var(--lds-sp-4, 16px);cursor:pointer}
-  #saved{color:var(--brand);font-size:var(--lds-fs-caption, 12px);margin-left:var(--lds-sp-2, 8px)}
+  #saved,#shortcuts-status{color:var(--brand);font-size:var(--lds-fs-caption, 12px);margin-left:var(--lds-sp-2, 8px);overflow-wrap:anywhere}
   ul{padding-left:var(--lds-sp-5, 20px)}
 </style>
 <h1>Let's Pick <small id="ver"></small></h1>
@@ -34,6 +34,7 @@
     <li>패널 단축키: <kbd>1</kbd>–<kbd>4</kbd> 탭 이동, <kbd>/</kbd> 검색, <kbd>S</kbd> 저장, <kbd>C</kbd> 복사, 크게 보기에서 <kbd>←</kbd> <kbd>→</kbd>, <kbd>Esc</kbd> 닫기.</li>
   </ul>
   <button id="shortcuts" type="button">단축키 바꾸기</button>
+  <span id="shortcuts-status" role="status" aria-live="polite"></span>
 </div>
 
 <h2>설정</h2>
