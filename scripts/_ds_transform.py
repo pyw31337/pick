@@ -31,7 +31,7 @@ ip = root / 'index.html'
 s = ip.read_text()
 n = s.count(f'v{old}') + s.count(f'?v={old}')
 assert 3 <= n <= 12, f'index.html version count={n}'
-s = s.replace(f'?v={old}', f'?v={new}').replace(f'v{old}', f'v{new}')
+s = s.replace(f'?v={old}', f'?v={new}').replace(f'v{old}', f'v{new}').replace(f'>{old}<', f'>{new}<')
 assert f'lets-pick-v{new}.zip' in s and old not in s
 ip.write_text(s)
 print(f'index.html: v{old} -> v{new} x{n}')
