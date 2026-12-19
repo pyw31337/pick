@@ -327,6 +327,13 @@ async function save(parts, label, ext, mime, note) {
   ui.bar(1);
   ui.status(`저장 완료 · ${fmtMB(blob.size)} · ${fileName(label, ext)}`, 'done');
   if (note) ui.detail(note);
+  /* 저장 기록 — 마이페이지(/pick/me.html)의 '최근 저장한 파일' 블록이 읽는다 */
+  try {
+    const name = fileName(label, ext);
+    const list = JSON.parse(localStorage.getItem('pick:saved') || '[]');
+    list.unshift({ name, size: blob.size, at: Date.now() });
+    localStorage.setItem('pick:saved', JSON.stringify(list.slice(0, 12)));
+  } catch (e) { /* 사생활 보호 모드 등 저장 불가 — 무시 */ }
   $('#show').hidden = false;
   document.title = '✓ 저장 완료 · Let\'s Pick';
   return { ok: true, size: blob.size };

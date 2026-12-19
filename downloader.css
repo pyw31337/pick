@@ -1,5 +1,6 @@
 :root{--brand:#10b981;--lds-accent:var(--brand);--lds-accent-deep:#047857;--lds-focus:var(--brand);--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bad:#dc2626}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font:var(--lds-fs-body, 15px)/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:#f8fafc}
 main{max-width:640px;margin:var(--lds-sp-12, 48px) auto;padding:0 var(--lds-sp-5, 20px)}
 header{display:flex;gap:var(--lds-sp-3, 12px);align-items:center;margin-bottom:var(--lds-sp-5, 20px)}

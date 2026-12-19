@@ -197,6 +197,18 @@
 
   function enhanceSelect(s) {
     if (!s || s.dataset.lds || s.dataset.ds || s.classList.contains('ds-native') || s.closest('.lds-skip')) return;
+    /* 옵션이 아직 없는 select 는 빈 버튼(글자·aria-label 없음)으로 바꾸지 않는다.
+       옵션이 채워지면 그때 변환한다. (예: downloader.html 의 화질 선택 — 매니페스트를 읽은 뒤 채워진다) */
+    if (!s.options.length) {
+      if (!s._ldsWait) {
+        s._ldsWait = true;
+        var moWait = new MutationObserver(function () {
+          if (s.options.length) { moWait.disconnect(); s._ldsWait = false; enhanceSelect(s); }
+        });
+        moWait.observe(s, { childList: true });
+      }
+      return;
+    }
     s.dataset.lds = '1';
     var cs = window.getComputedStyle(s);
     var r = s.getBoundingClientRect();
