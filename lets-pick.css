@@ -63,7 +63,7 @@ html{scrollbar-color:#91a59f #edf3f0;scrollbar-width:thin}
 .install-screenshot figure img{cursor:zoom-in}
 .pick-lightbox{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:var(--lds-sp-4, 16px)}
 .pick-lightbox[hidden]{display:none}
-.pick-lightbox-panel{position:relative;z-index:1;margin:0;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:var(--lds-sp-4, 16px);border-radius:var(--lds-r-xl, 24px);background:#10151d;color:#fff;box-shadow:0 28px 70px rgba(0,0,0,.45)}
+.pick-lightbox-panel{position:relative;z-index:2147482100;margin:0;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:var(--lds-sp-4, 16px);border-radius:var(--lds-r-xl, 24px);background:#10151d;color:#fff;box-shadow:0 28px 70px rgba(0,0,0,.45)}
 .pick-lightbox-panel img{display:block;width:100%;height:auto;border-radius:var(--lds-r-md, 10px);background:#fff}
 .pick-lightbox-panel figcaption{margin-top:var(--lds-sp-2, 8px);font-size:var(--lds-fs-caption, 12px);color:#aeb8bf;text-align:center}
 .pick-lightbox-close{position:absolute;z-index:2;top:var(--lds-sp-3, 12px);right:var(--lds-sp-3, 12px);width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(11,16,33,.72);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
