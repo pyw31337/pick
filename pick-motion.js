@@ -120,7 +120,7 @@
     var M = L();
     if (!M || !M.bindPull) return;
     M.bindPull(document.documentElement, {
-      content: document.body,
+      content: document.documentElement, // will-change 를 body 에 얹으면 fixed 모달의 기준이 body 로 바뀌므로 html 자체를 움직인다
       threshold: 72,
       onRefresh: function () { window.location.reload(); }
     });
