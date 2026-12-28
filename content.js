@@ -1201,7 +1201,16 @@
       weight: item.weight || '',
       style: item.style || '',
       format: item.format || '',
-      signed: (item.flags || []).includes('signed'),
+      signed: (item.flags || []).includes('signed') || !!SL.expiry(url),
+      expiresAt: SL.expiry(url)?.expiresAt || 0,
+      size: item.size || 0,
+      mime: item.mime || '',
+      confidence: item.confidence || '',
+      quality: item.quality || '',
+      codec: item.codec || '',
+      duration: item.duration || 0,
+      audio: item.audio,
+      live: !!item.live,
       code: code.length < 120000 ? code : ''
     };
   }
@@ -2082,7 +2091,7 @@
     badge.className = `sl-vbadge k-${item.kind}`;
     badge.textContent = item.badge || item.kind;
     head.append(badge);
-    const facts = [item.audioOnly ? '오디오' : item.quality, item.codec, item.audio === true ? '소리 포함' : item.audio === false ? '소리 없음' : '', item.duration ? fmtClock(item.duration) : '', item.playing ? '지금 보는 영상' : ''].filter(Boolean);
+    const facts = SL.detailFacts(item, liveUrl(item));
     const strong = document.createElement('strong');
     strong.textContent = facts.join(' · ') || item.source || '';
     head.append(strong);
@@ -2226,27 +2235,8 @@
     });
   }
 
-  function csvCell(value) {
-    return `"${String(value ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
-  }
-
   function exportMetadata(items, button) {
-    const rows = [['번호', '종류', '파일명', '원본 URL', '가로', '세로', '포맷', '용량', '상태', '출처']];
-    items.forEach((item, index) => {
-      rows.push([
-        index + 1,
-        item.type || (item.kind ? 'video' : ''),
-        downloadName(item),
-        liveUrl(item),
-        item.width || '',
-        item.height || '',
-        item.mime || item.ext || item.type || '',
-        item.size ? `${Math.round(item.size / 1024)} KB` : '',
-        item.state || item.note || '',
-        item.source || ''
-      ]);
-    });
-    const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const csv = SL.csvText(items, item => ({ url: liveUrl(item), file: downloadName(item) }));
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${location.hostname.replace(/^www\./, '')}-metadata.csv`, () => {
       if (button) {
         setButtonText(button, `CSV ${items.length}개`);
@@ -2341,9 +2331,7 @@
     const apply = () => {
       const meta = node?.querySelector?.('.sl-meta');
       if (meta) {
-        const dim = item.width && item.height ? `${item.width}×${item.height}` : '';
-        const size = item.size ? bytes(item.size) : '';
-        meta.textContent = [dim, item.mime || item.type, size, item.state].filter(Boolean).join(' · ');
+        meta.textContent = SL.detailFacts(item, liveUrl(item)).join(' · ');
       }
       const badge = node?.querySelector?.('.sl-dim');
       if (badge) {
@@ -3140,7 +3128,7 @@
       const card = document.createElement('article');
       card.className = 'sl-primary';
       card.innerHTML = `<div class="sl-kicker">대표 후보 · ${esc(item.source || '')}</div><strong>${esc(labelOf(item))}</strong>
-        <div class="sl-file-meta sl-meta">${esc(item.state)} · ${esc(item.mime || item.type)}</div>
+        <div class="sl-file-meta sl-meta">${esc(SL.detailFacts(item, liveUrl(item)).join(' · '))}</div>
         <div class="sl-primary-actions"></div>`;
       if (isTallItem(item)) {
         const hint = document.createElement('p');
