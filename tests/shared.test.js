@@ -51,3 +51,45 @@ test('isImageUrl handles SVG data URIs correctly', () => {
   assert.strictEqual(SL.isImageUrl('https://example.com/photo.jpg'), true);
 });
 
+test('expiry reads only instants stated in the URL', () => {
+  const now = Date.UTC(2026, 0, 1);
+  assert.strictEqual(SL.expiry('https://x.com/a.jpg', now), null);
+  const signedOnly = SL.expiry('https://x.com/a.jpg?Signature=abc', now);
+  assert.strictEqual(signedOnly.expiresAt, null);
+  assert.match(signedOnly.label, /서명·만료 가능/);
+  const soon = SL.expiry(`https://x.com/a.mp4?exp=${now / 1000 + 3600}`, now);
+  assert.strictEqual(soon.expiresAt, now + 3600000);
+  assert.strictEqual(soon.level, 'soon');
+  assert.match(soon.label, /곧 만료/);
+  const past = SL.expiry(`https://x.com/a.mp4?Expires=${now / 1000 - 60}`, now);
+  assert.strictEqual(past.level, 'expired');
+  const amz = SL.expiry('https://x.com/a.mp4?X-Amz-Date=20260101T000000Z&X-Amz-Expires=7200&X-Amz-Signature=s', now);
+  assert.strictEqual(amz.expiresAt, now + 7200000);
+  const oe = SL.expiry(`https://x.com/a.jpg?oh=abc&oe=${((now + 86400000) / 1000).toString(16)}`, now);
+  assert.strictEqual(oe.expiresAt, now + 86400000);
+});
+
+test('detailFacts shows existing fields and omits absent ones', () => {
+  const facts = SL.detailFacts({ width: 1920, height: 1080, quality: '1080p', codec: 'VP9', duration: 3661, audio: false, size: 2048, mime: 'video/webm', confidence: '높음' });
+  assert.ok(facts.includes('1920×1080'));
+  assert.ok(facts.includes('VP9'));
+  assert.ok(facts.includes('길이 1:01:01'));
+  assert.ok(facts.includes('소리 없음'));
+  assert.deepStrictEqual(SL.detailFacts({ type: 'image' }), []);
+  assert.ok(SL.detailFacts({ signed: true })[0].includes('만료'));
+});
+
+test('csvText carries codec, duration and expiry columns, empty when unknown', () => {
+  const csv = SL.csvText([
+    { type: 'video', kind: 'direct', badge: '원본 파일', file: 'v.mp4', url: 'https://x.com/v.mp4?exp=1893456000', width: 1280, height: 720, quality: '720p', codec: 'H.264', duration: 95, audio: true, mime: 'video/mp4', size: 1024, source: '영상 태그', title: '제목' },
+    { type: 'image', file: 'a.jpg', url: 'https://x.com/a.jpg' }
+  ]);
+  const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+  assert.match(lines[0], /코덱/);
+  assert.match(lines[0], /만료 경고/);
+  assert.match(lines[1], /H\.264/);
+  assert.match(lines[1], /1:35/);
+  assert.match(lines[1], /2030-01-01T00:00:00\.000Z/);
+  assert.ok(!/만료|H\.264/.test(lines[2]));
+});
+

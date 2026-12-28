@@ -393,10 +393,13 @@
     });
   });
 
-  V.plain = item => ({
-    type: 'video', kind: item.kind, badge: item.badge, url: /^video:|^drm:/.test(item.url || '') ? '' : (item.url || ''), vid: item.vid || '',
-    quality: item.quality || '', codec: item.codec || '', audio: item.audio, note: item.note || '', source: item.source || '',
-    width: item.width || 0, height: item.height || 0, size: item.size || 0, mime: item.mime || '', accessMode: item.accessMode || item.kind, playing: !!item.playing, poster: item.poster || '', file: item.file,
-    duration: item.duration || 0, job: item.job ? { ...item.job } : null, title: item.title || ''
-  });
+  V.plain = item => {
+    const expiry = SL.expiry(item.url || '');
+    return {
+      type: 'video', kind: item.kind, badge: item.badge, url: /^video:|^drm:/.test(item.url || '') ? '' : (item.url || ''), vid: item.vid || '',
+      quality: item.quality || '', codec: item.codec || '', audio: item.audio, audioOnly: !!item.audioOnly, live: !!item.live, note: item.note || '', source: item.source || '',
+      width: item.width || 0, height: item.height || 0, size: item.size || 0, mime: item.mime || '', ext: item.ext || '', accessMode: item.accessMode || item.kind, playing: !!item.playing, poster: item.poster || '', file: item.file,
+      duration: item.duration || 0, signed: !!expiry, expiresAt: expiry?.expiresAt || 0, job: item.job ? { ...item.job } : null, title: item.title || ''
+    };
+  };
 })();

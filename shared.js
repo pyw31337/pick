@@ -358,6 +358,130 @@
     return `${site}-${base}`.replace(/[^a-z0-9._-]+/gi, '-').replace(/-+/g, '-').slice(0, 70) + `.${ext}`;
   };
 
+  SL.clock = function clock(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+  };
+
+  // Warning text for a known expiry instant; null when there is no instant to report.
+  SL.expiryLabel = function expiryLabel(expiresAt, now) {
+    if (!Number.isFinite(expiresAt) || expiresAt <= 0) return '';
+    const at = Number.isFinite(now) ? now : Date.now();
+    const when = new Date(expiresAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    if (expiresAt <= at) return `⚠ 만료됨 (${when}) — 새로고침 후 다시 찾기`;
+    const left = expiresAt - at;
+    if (left <= 86400000) {
+      const mins = Math.max(1, Math.round(left / 60000));
+      const remain = mins >= 60 ? `${Math.floor(mins / 60)}시간${mins % 60 ? ` ${mins % 60}분` : ''}` : `${mins}분`;
+      return `⚠ 곧 만료 (${remain} 남음 · ${when})`;
+    }
+    return `만료 예정 ${when}`;
+  };
+
+  // Signed-URL expiry, read only from parameters already present in the URL.
+  // Returns null for unsigned URLs and expiresAt:null when no instant is stated
+  // (signature-only URLs) — never guesses a lifetime.
+  SL.expiry = function expiry(url, now) {
+    if (!url || !SL.SIGNED.test(url)) return null;
+    let expiresAt = null;
+    try {
+      const params = new URL(url, 'https://x.invalid').searchParams;
+      const get = name => { for (const [k, v] of params) if (k.toLowerCase() === name) return v; return ''; };
+      const plausible = ms => Number.isFinite(ms) && ms >= Date.UTC(2000, 0, 1) && ms <= Date.UTC(2100, 0, 1) ? ms : null;
+      const epoch = value => {
+        if (!value) return null;
+        if (/^\d{10,13}$/.test(value)) return plausible(Number(value) * (value.length === 10 ? 1000 : 1));
+        return plausible(Date.parse(value));
+      };
+      expiresAt = epoch(get('expires')) || epoch(get('expire')) || epoch(get('exp'));
+      if (!expiresAt && /^[0-9a-f]{7,10}$/i.test(get('oe'))) expiresAt = plausible(parseInt(get('oe'), 16) * 1000);
+      if (!expiresAt && /^\d+$/.test(get('x-amz-expires'))) {
+        const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(get('x-amz-date'));
+        if (m) expiresAt = plausible(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) + Number(get('x-amz-expires')) * 1000);
+      }
+    } catch { /* keep expiresAt null */ }
+    return {
+      signed: true,
+      expiresAt,
+      level: !expiresAt ? 'signed' : expiresAt <= (Number.isFinite(now) ? now : Date.now()) ? 'expired' : expiresAt - (Number.isFinite(now) ? now : Date.now()) <= 86400000 ? 'soon' : 'future',
+      label: SL.expiryLabel(expiresAt, now) || '⚠ 서명·만료 가능 주소 — 지금 저장 권장'
+    };
+  };
+
+  // Detail facts from fields an item already carries; absent fields stay absent.
+  SL.detailFacts = function detailFacts(item, url) {
+    if (!item) return [];
+    const expiry = SL.expiry(url || item.url || '');
+    const warning = SL.expiryLabel(item.expiresAt) || expiry?.label
+      || (item.signed || (item.flags || []).includes('signed') ? '⚠ 서명·만료 가능 주소 — 지금 저장 권장' : '');
+    const dims = item.width && item.height ? `${item.width}×${item.height}` : item.width ? `폭 ${item.width}px` : '';
+    const font = [item.family, item.weight, item.style].filter(Boolean).join(' ');
+    return [
+      warning,
+      dims,
+      item.audioOnly ? '오디오' : item.quality,
+      item.codec,
+      item.duration ? `길이 ${SL.clock(item.duration)}` : '',
+      item.live ? '라이브' : '',
+      item.audio === true ? '소리 포함' : item.audio === false ? '소리 없음' : '',
+      item.size ? SL.bytes(item.size) : '',
+      item.mime || item.format || '',
+      font,
+      item.confidence ? `신뢰도 ${item.confidence}` : '',
+      item.playing ? '지금 보는 영상' : '',
+      item.state && !/서명·만료/.test(item.state) ? item.state : ''
+    ].filter(Boolean);
+  };
+
+  // Metadata CSV shared by the panel and the popup. resolve(item) may supply
+  // the live { url, file }; every other column reads an existing item field
+  // and stays empty when the item does not carry it.
+  SL.csvText = function csvText(items, resolve) {
+    const cell = value => `"${String(value ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+    const rows = [['번호', '종류', '방식', '파일명', '원본 URL', '가로', '세로', '화질', '코덱', '길이', '길이(초)', '소리', '포맷', '용량', '용량(바이트)', '상태', '만료 경고', '만료 시각', '출처', '신뢰도', '글꼴 패밀리', '굵기', '스타일', '호스트', '제목']];
+    (items || []).forEach((item, index) => {
+      const live = (resolve && resolve(item)) || {};
+      const url = live.url ?? item.url ?? '';
+      const expiry = SL.expiry(url);
+      const expiresAt = item.expiresAt || expiry?.expiresAt || null;
+      const warning = SL.expiryLabel(expiresAt) || expiry?.label
+        || (item.signed || (item.flags || []).includes('signed') ? '⚠ 서명·만료 가능 주소 — 지금 저장 권장' : '');
+      let host = item.host || '';
+      if (!host && /^https?:/i.test(url)) { try { host = new URL(url).hostname; } catch { /* leave empty */ } }
+      rows.push([
+        index + 1,
+        item.type || (item.kind ? 'video' : ''),
+        item.badge || item.kind || '',
+        live.file || item.file || item.name || '',
+        url,
+        item.width || '',
+        item.height || '',
+        item.quality || '',
+        item.codec || '',
+        item.duration ? SL.clock(item.duration) : '',
+        item.duration ? Math.round(item.duration) : '',
+        item.audio === true ? '소리 포함' : item.audio === false ? '소리 없음' : '',
+        item.mime || item.ext || item.format || '',
+        item.size ? SL.bytes(item.size) : '',
+        item.size || '',
+        item.state || item.note || '',
+        warning,
+        expiresAt ? new Date(expiresAt).toISOString() : '',
+        item.source || '',
+        item.confidence || '',
+        item.family || '',
+        item.weight || '',
+        item.style || '',
+        host,
+        item.pageTitle || item.title || ''
+      ]);
+    });
+    return '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n');
+  };
+
   SL.isTypingTarget = function isTypingTarget(node) {
     if (!node || node.nodeType !== 1) return false;
     if (/^(?:INPUT|TEXTAREA|SELECT)$/.test(node.tagName)) return true;

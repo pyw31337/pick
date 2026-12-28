@@ -321,8 +321,7 @@ function render() {
     tile.append(box, thumb(item));
     const meta = document.createElement('div');
     meta.className = 'meta';
-    const dims = item.width && item.height ? `${item.width}×${item.height}` : item.width ? `폭 ${item.width}px` : '';
-    meta.textContent = [dims, item.signed ? '만료 주소' : '', item.frame === 'frame' ? '프레임' : '', state.multiTab ? (item.host || '') : ''].filter(Boolean).join(' · ') || (item.source || '');
+    meta.textContent = [...SL.detailFacts(item), item.frame === 'frame' ? '프레임' : '', state.multiTab ? (item.host || '') : ''].filter(Boolean).join(' · ') || (item.source || '');
     tile.append(meta);
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -367,7 +366,7 @@ function videoRow(item) {
   badge.className = `vbadge k-${item.kind}`;
   badge.textContent = item.badge || item.kind;
   const facts = document.createElement('b');
-  facts.textContent = [item.audioOnly ? '오디오' : item.quality, item.codec, item.audio === true ? '소리 포함' : item.audio === false ? '소리 없음' : '', item.duration ? fmtClock(item.duration) : '', item.playing ? '지금 보는 영상' : '', item.frameId ? '프레임' : ''].filter(Boolean).join(' · ') || item.source || '';
+  facts.textContent = [...SL.detailFacts(item), item.frameId ? '프레임' : ''].filter(Boolean).join(' · ') || item.source || '';
   head.append(box, badge, facts);
   const poster = item.poster ? document.createElement('img') : null;
   if (poster) {
@@ -380,7 +379,7 @@ function videoRow(item) {
   }
   const note = document.createElement('p');
   note.className = 'vnote';
-  note.textContent = item.note || '';
+  note.textContent = [item.note, item.source].filter(Boolean).join(' · ');
   const actions = document.createElement('div');
   actions.className = 'actions';
   const main = document.createElement('button');
@@ -582,14 +581,7 @@ $('#copy').onclick = () => {
 $('#meta').onclick = () => {
   const { list } = targets();
   if (!list.length) return;
-  const csvCell = value => `"${String(value ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
-  const rows = [['번호', '종류', '파일명', '원본 URL', '가로', '세로', '포맷', '용량', '상태', '출처']];
-  list.forEach((item, index) => rows.push([
-    index + 1, item.type || (item.kind ? 'video' : ''), item.file || item.name || 'media', item.url || '',
-    item.width || '', item.height || '', item.mime || item.ext || item.type || '',
-    item.size ? `${Math.round(item.size / 1024)} KB` : '', item.state || item.note || '', item.source || ''
-  ]));
-  const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  const csv = SL.csvText(list);
   api.downloads.download({
     url: `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`,
     filename: `lets-pick/${(state.host || 'page').replace(/^www\./, '')}-metadata.csv`,
