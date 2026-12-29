@@ -1,7 +1,7 @@
 name: 관리 화면 상태 갱신
 
 # /admin 이 읽는 data/admin/status.json · history.json 을 저장소의 실제 파일에서 다시 센다(RULE #75 실측).
-# 6시간마다 + 수동 실행. 바뀌면 main 에 커밋하고(수집이 그사이 push 했을 수 있어 rebase 후 재시도), 페이지 배포를 깨운다.
+# 6시간마다 + 수동 실행. 바뀌면 main 에 커밋하고(수집이 그사이 push 했을 수 있어 rebase 후 재시도), 브랜치 배포가 이어진다.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: write
-  actions: write
+
 
 concurrency:
   group: admin-status
@@ -28,9 +28,9 @@ jobs:
           python-version: '3.11'
       - name: 상태 계산
         run: python3 scripts/admin_status.py
-      - name: 커밋·배포 깨우기
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: 변경분 커밋
+        
+          
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -42,5 +42,5 @@ jobs:
             sleep $((attempt * 5))
             [ "$attempt" = 3 ] && exit 1
           done
-          # 배포 워크플로가 있는 서비스만 깨운다(저장소 브랜치를 그대로 서빙하는 서비스는 커밋만으로 반영된다)
-          if [ -n "" ]; then gh workflow run "" --ref main || echo "::warning::페이지 배포를 깨우지 못했어요(수동으로 실행해 주세요)"; fi
+
+
