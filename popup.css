@@ -3,7 +3,7 @@
 body{margin:0;width:440px;color:var(--fg);font:var(--lds-fs-sm, 13px)/1.45 ui-sans-serif,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg)}
 main{padding:var(--lds-sp-3, 12px) var(--lds-sp-4, 16px) var(--lds-sp-3, 12px)}
 header{display:flex;align-items:center;gap:var(--lds-sp-3, 12px);margin-bottom:var(--lds-sp-3, 12px)}
-header img{border-radius:var(--lds-r-sm, 6px)}
+header img{}
 .title{min-width:0;flex:1}
 h1{font-size:var(--lds-fs-body, 15px);margin:0;font-weight:600;letter-spacing:-.3px}
 h1 small{color:var(--muted);font-size:var(--lds-fs-caption, 12px);font-weight:600;margin-left:var(--lds-sp-1, 4px)}
