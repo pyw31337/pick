@@ -366,11 +366,22 @@
     return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
   };
 
+  /* 날짜·시각 표기 — LDS §27 · docs/DATE_FORMAT.md (렛츠픽)
+   *   26.12.30 (수) 15:50  — 약식 일시, KST, 24시간제 */
+  const KST_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const kstDateTime = (value) => {
+    const d = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    const k = new Date(d.getTime() + 9 * 3600000);
+    const p2 = (n) => (n < 10 ? '0' : '') + n;
+    return `${p2(k.getUTCFullYear() % 100)}.${p2(k.getUTCMonth() + 1)}.${p2(k.getUTCDate())} (${KST_DOW[k.getUTCDay()]}) ${p2(k.getUTCHours())}:${p2(k.getUTCMinutes())}`;
+  };
+
   // Warning text for a known expiry instant; null when there is no instant to report.
   SL.expiryLabel = function expiryLabel(expiresAt, now) {
     if (!Number.isFinite(expiresAt) || expiresAt <= 0) return '';
     const at = Number.isFinite(now) ? now : Date.now();
-    const when = new Date(expiresAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    const when = kstDateTime(expiresAt); /* LDS §27 — 26.12.30 (수) 15:50 */
     if (expiresAt <= at) return `⚠ 만료됨 (${when}) — 새로고침 후 다시 찾기`;
     const left = expiresAt - at;
     if (left <= 86400000) {
